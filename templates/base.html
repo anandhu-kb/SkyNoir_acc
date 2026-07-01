@@ -57,11 +57,19 @@
         </nav>
     </aside>
 
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
     <!-- Main Wrapper -->
     <div class="main-wrapper">
         <header class="header">
-            <div class="page-title">
-                <h2>{% block header_title %}Overview{% endblock %}</h2>
+            <div class="header-left" style="display: flex; align-items: center; gap: 16px;">
+                <button id="mobile-menu-btn" class="menu-toggle" style="background: none; border: none; cursor: pointer; color: inherit; display: none;">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="page-title">
+                    <h2>{% block header_title %}Overview{% endblock %}</h2>
+                </div>
             </div>
             <div class="user-profile">
                 <button id="theme-toggle" class="btn btn-secondary" style="padding: 6px; border-radius: 50%; margin-right: 8px;"><i data-lucide="moon"></i></button>
@@ -126,6 +134,21 @@
               }
               lucide.createIcons();
           });
+      }
+
+      // Mobile Menu Logic
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.querySelector('.sidebar');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+
+      if (mobileMenuBtn && sidebar && mobileOverlay) {
+          function toggleMenu() {
+              sidebar.classList.toggle('open');
+              mobileOverlay.classList.toggle('open');
+          }
+
+          mobileMenuBtn.addEventListener('click', toggleMenu);
+          mobileOverlay.addEventListener('click', toggleMenu);
       }
     </script>
 </body>
