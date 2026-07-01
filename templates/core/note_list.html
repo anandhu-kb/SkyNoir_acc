@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Notes | Resort Manager{% endblock %}
+{% block header_title %}Notes{% endblock %}
+{% block content %}
+<div class="card glass">
+    <div class="flex-between" style="margin-bottom: 20px;">
+        <h3>All Notes</h3>
+        <a href="{% url 'note_create' %}" class="btn btn-primary"><i data-lucide="plus"></i> Add Note</a>
+    </div>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        {% for note in notes %}
+        <div style="border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius); flex: 1; min-width: 250px; background: var(--card-bg);">
+            <div class="flex-between" style="margin-bottom: 12px;">
+                <h3 style="margin: 0;">{{ note.title }}</h3>
+                <small class="text-muted">{{ note.date|date:"M d, Y" }}</small>
+            </div>
+            <p style="margin-bottom: 16px; font-size: 0.95rem; line-height: 1.5;">{{ note.content }}</p>
+            <div class="flex-between" style="font-size: 0.85rem; color: var(--text-muted); align-items: center;">
+                <div>By {{ note.created_by.username }}</div>
+                <div style="display: flex; gap: 8px;">
+                    <a href="{% url 'note_update' note.pk %}" class="btn btn-secondary" style="padding: 4px 8px;"><i data-lucide="edit" style="width:14px; height:14px;"></i></a>
+                    <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger" style="padding: 4px 8px;"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; color: var(--text-muted); width: 100%;">No notes found.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

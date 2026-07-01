@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Resort Manager{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; background: transparent; border: none; box-shadow: none; padding: 0;">
+    <div class="glass" style="flex: 1; min-width: 200px; padding: 20px; border-radius: var(--radius); text-align: center;">
+        <h3 class="text-muted">Total Revenue</h3>
+        <h2 style="color: var(--success);">₹{{ total_revenue }}</h2>
+    </div>
+    <div class="glass" style="flex: 1; min-width: 200px; padding: 20px; border-radius: var(--radius); text-align: center;">
+        <h3 class="text-muted">Total Expenses</h3>
+        <h2 style="color: var(--danger);">₹{{ total_expenses }}</h2>
+    </div>
+    <div class="glass" style="flex: 1; min-width: 200px; padding: 20px; border-radius: var(--radius); text-align: center;">
+        <h3 class="text-muted">Net Profit</h3>
+        <h2 style="color: var(--primary-color);">₹{{ net_profit }}</h2>
+    </div>
+</div>
+
+{% if user_targets %}
+<div class="card glass">
+    <h3>Active Financial Targets</h3>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for target in user_targets %}
+        <div>
+            <div class="flex-between" style="margin-bottom: 8px;">
+                <span style="font-weight: 500;">{{ target.get_period_display }} Income Target</span>
+                <span>₹{{ total_revenue }} / ₹{{ target.amount }}</span>
+            </div>
+            <div style="width: 100%; background: #e2e8f0; border-radius: 8px; height: 12px; overflow: hidden;">
+                <div style="height: 100%; background: var(--primary-color); width: {% widthratio total_revenue target.amount 100 %}%; max-width: 100%;"></div>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card glass">
+    <div class="flex-between" style="margin-bottom: 20px;">
+        <h3>Recent Guests</h3>
+        <a href="{% url 'guest_list' %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 4px 12px;">View All</a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Rate / Night</th>
+                    <th>Advance</th>
+                    <th>Total Paid</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for guest in guests %}
+                <tr>
+                    <td>{{ guest.name }}</td>
+                    <td>{{ guest.check_in|date:"M d, Y" }}</td>
+                    <td>{{ guest.check_out|date:"M d, Y" }}</td>
+                    <td>₹{{ guest.rate_per_night }}</td>
+                    <td>₹{{ guest.advance }}</td>
+                    <td style="font-weight: 500; color: var(--success);">₹{{ guest.computed_income }}</td>
+                    <td>
+                        {% if guest.is_checked_out %}
+                        <span style="color: var(--success); font-size: 0.85rem; font-weight: 500;">Checked Out</span>
+                        {% else %}
+                        <span style="color: var(--primary-color); font-size: 0.85rem; font-weight: 500;">Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted);">No guests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if recent_notes %}
+<div class="card glass">
+    <div class="flex-between" style="margin-bottom: 20px;">
+        <h3>Recent Notes</h3>
+        <a href="{% url 'note_list' %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 4px 12px;">View All</a>
+    </div>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        {% for note in recent_notes %}
+        <div style="border: 1px solid var(--border-color); padding: 16px; border-radius: 8px; flex: 1; min-width: 200px; max-width: 300px; background: var(--card-bg);">
+            <div class="flex-between" style="margin-bottom: 8px;">
+                <h4 style="margin: 0; font-size: 1rem;">{{ note.title }}</h4>
+                <small class="text-muted">{{ note.date|date:"M d" }}</small>
+            </div>
+            <p style="margin-bottom: 12px; font-size: 0.9rem;">{{ note.content }}</p>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">By {{ note.created_by.username }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

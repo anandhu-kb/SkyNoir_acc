@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Income | Resort Manager{% endblock %}
+{% block header_title %}Manual Income{% endblock %}
+{% block content %}
+<div class="card glass">
+    <div class="flex-between" style="margin-bottom: 20px;">
+        <h3>All Manual Income</h3>
+        <a href="{% url 'income_create' %}" class="btn btn-primary"><i data-lucide="plus"></i> Add Income</a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Added By</th>
+                    <th>Note</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for income in incomes %}
+                <tr>
+                    <td>{{ income.date|date:"M d, Y" }}</td>
+                    <td>{{ income.name }}</td>
+                    <td style="color: var(--success); font-weight: 500;">₹{{ income.amount }}</td>
+                    <td>{{ income.created_by.username }}</td>
+                    <td>{{ income.note|default:"-" }}</td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <a href="{% url 'income_update' income.pk %}" class="btn btn-secondary" style="padding: 4px 8px;"><i data-lucide="edit" style="width:14px; height:14px;"></i></a>
+                            <a href="{% url 'income_delete' income.pk %}" class="btn btn-danger" style="padding: 4px 8px;"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No income found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

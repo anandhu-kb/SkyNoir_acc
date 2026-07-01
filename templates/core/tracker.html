@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Tracker | Resort Manager{% endblock %}
+{% block header_title %}Financial Tracker{% endblock %}
+{% block content %}
+<div class="card glass">
+    <form method="get" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group" style="margin: 0; min-width: 150px;">
+            <label>Start Date</label>
+            <input type="date" name="start_date" class="form-control" value="{{ request.GET.start_date }}">
+        </div>
+        <div class="form-group" style="margin: 0; min-width: 150px;">
+            <label>End Date</label>
+            <input type="date" name="end_date" class="form-control" value="{{ request.GET.end_date }}">
+        </div>
+        <div class="form-group" style="margin: 0; min-width: 150px;">
+            <label>Target Period</label>
+            <select name="period" class="form-control">
+                <option value="daily" {% if period == 'daily' %}selected{% endif %}>Daily</option>
+                <option value="weekly" {% if period == 'weekly' %}selected{% endif %}>Weekly</option>
+                <option value="monthly" {% if period == 'monthly' %}selected{% endif %}>Monthly</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary"><i data-lucide="filter"></i> Filter</button>
+            <a href="{% url 'tracker' %}" class="btn btn-secondary">Clear</a>
+            <a href="{% url 'export_csv' %}" class="btn btn-secondary"><i data-lucide="download"></i> Export</a>
+        </div>
+    </form>
+</div>
+
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 24px;">
+    <div class="glass card" style="flex: 1; min-width: 200px; text-align: center; margin-bottom: 0;">
+        <h3 class="text-muted">Total Income</h3>
+        <h2 style="color: var(--success);">₹{{ total_income }}</h2>
+    </div>
+    <div class="glass card" style="flex: 1; min-width: 200px; text-align: center; margin-bottom: 0;">
+        <h3 class="text-muted">Total Expenses</h3>
+        <h2 style="color: var(--danger);">₹{{ total_expense }}</h2>
+    </div>
+    <div class="glass card" style="flex: 1; min-width: 200px; text-align: center; margin-bottom: 0;">
+        <h3 class="text-muted">Net Profit</h3>
+        <h2 style="color: var(--primary-color);">₹{{ net_profit }}</h2>
+    </div>
+</div>
+
+{% if user_targets %}
+<div class="card glass">
+    <h3>Your {{ period|title }} Targets</h3>
+    {% for target in user_targets %}
+        <div style="margin-bottom: 16px;">
+            <div class="flex-between" style="margin-bottom: 8px;">
+                <span style="font-weight: 500;">Income Target</span>
+                <span>₹{{ total_income }} / ₹{{ target.amount }}</span>
+            </div>
+            <div style="width: 100%; background: #e2e8f0; border-radius: 8px; height: 12px; overflow: hidden;">
+                <div style="height: 100%; background: var(--success); width: {% widthratio total_income target.amount 100 %}%; max-width: 100%;"></div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card glass">
+    <h3>Transactions Overview</h3>
+    <div class="table-container" style="margin-top: 16px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for guest in guests %}
+                <tr>
+                    <td><span style="border: 1px solid var(--success); color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">Guest Income</span></td>
+                    <td>{{ guest.check_in|date:"M d, Y" }}</td>
+                    <td>{{ guest.name }}</td>
+                    <td style="color: var(--success);">+₹{{ guest.computed_income }}</td>
+                </tr>
+                {% endfor %}
+                {% for income in incomes %}
+                <tr>
+                    <td><span style="border: 1px solid var(--success); color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">Manual Income</span></td>
+                    <td>{{ income.date|date:"M d, Y" }}</td>
+                    <td>{{ income.name }}</td>
+                    <td style="color: var(--success);">+₹{{ income.amount }}</td>
+                </tr>
+                {% endfor %}
+                {% for expense in expenses %}
+                <tr>
+                    <td><span style="border: 1px solid var(--danger); color: var(--danger); padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">Expense</span></td>
+                    <td>{{ expense.date|date:"M d, Y" }}</td>
+                    <td>{{ expense.name }}</td>
+                    <td style="color: var(--danger);">-₹{{ expense.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile | Resort Manager{% endblock %}
+{% block header_title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="card glass" style="max-width: 600px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+<style>
+    .card p { margin-bottom: 15px; }
+    .card label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--text-main); }
+</style>
+{% endblock %}

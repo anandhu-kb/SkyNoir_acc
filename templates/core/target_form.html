@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Add Target | Resort Manager{% endblock %}
+{% block header_title %}Add Financial Target{% endblock %}
+{% block content %}
+<div class="card glass" style="max-width: 600px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        
+        <div style="margin-top: -10px; margin-bottom: 20px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer;">
+                <input type="checkbox" id="select-all-users"> Select All Users
+            </label>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+            <a href="{% url 'target_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </form>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectAll = document.getElementById('select-all-users');
+        const checkboxes = document.querySelectorAll('input[name="users"]');
+        
+        if (selectAll && checkboxes) {
+            selectAll.addEventListener('change', function() {
+                checkboxes.forEach(cb => cb.checked = this.checked);
+            });
+            
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    if (!this.checked) selectAll.checked = false;
+                    else if (document.querySelectorAll('input[name="users"]:checked').length === checkboxes.length) selectAll.checked = true;
+                });
+            });
+        }
+    });
+</script>
+<style>
+    .card p { margin-bottom: 15px; }
+    .card label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--text-main); }
+    ul { list-style: none; padding: 0; margin-bottom: 15px; }
+    ul li { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    ul li label { margin-bottom: 0; font-weight: normal; }
+    ul li input[type="checkbox"] { width: auto; margin: 0; }
+</style>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Guests | Resort Manager{% endblock %}
+{% block header_title %}Guests{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="flex-between" style="margin-bottom: 20px;">
+        <h3>All Guests</h3>
+        <a href="{% url 'guest_create' %}" class="btn btn-primary">+ Add Guest</a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Rate</th>
+                    <th>Total Paid</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for guest in guests %}
+                <tr>
+                    <td>{{ guest.name }}</td>
+                    <td>{{ guest.check_in|date:"M d, Y H:i" }}</td>
+                    <td>{{ guest.check_out|date:"M d, Y H:i" }}</td>
+                    <td>₹{{ guest.rate_per_night }}</td>
+                    <td>₹{{ guest.total_paid }}</td>
+                    <td>
+                        {% if guest.is_checked_out %}
+                        <span style="color: var(--success); font-weight: 500;">Checked Out</span>
+                        {% else %}
+                        <span style="color: var(--primary-color); font-weight: 500;">Active</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'guest_update' guest.pk %}" style="margin-right: 12px; color: var(--primary-color); text-decoration: none;">Edit</a>
+                        <a href="{% url 'guest_delete' guest.pk %}" style="color: var(--danger); text-decoration: none;">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No guests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
